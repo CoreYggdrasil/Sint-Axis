@@ -1,5 +1,5 @@
 import type { SystemReport, StructuralSuggestion } from "./System"
-import { ContextEntry, ContextRoom } from "../modules/ContextRoom"
+import type { ContextEntry, ContextRoom } from "../modules/ContextRoom"
 
 
 export class Spine {

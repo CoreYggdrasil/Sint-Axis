@@ -1,5 +1,7 @@
-import { ContextEntry, ContextRoom } from "../modules/ContextRoom"
-export class Alux {
+import type { ContextEntry, ContextRoom } from "../modules/ContextRoom"
+import type { IAlux } from "./interfaces/Services"
+
+export class Alux implements IAlux {
   private greetings = ["Hola", "Ey", "Aquí", "Presente"]
 
   public maybeAppear(): string | null {

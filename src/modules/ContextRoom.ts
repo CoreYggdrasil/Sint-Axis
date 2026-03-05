@@ -1,3 +1,4 @@
+
 interface ContextCycle {
   year: number
   quarter: 1 | 2 | 3 | 4
@@ -23,39 +24,36 @@ export interface ContextResponse {
 
 
 export class ContextRoom {
-  
+
   private cycles: ContextCycle[] = []
   private activeCycle: ContextCycle
   constructor() {
-  const now = new Date()
-  const year = now.getFullYear()
-  const quarter = this.getQuarter(now)
+    const now = new Date()
+    const year = now.getFullYear()
+    const quarter = this.getQuarter(now)
 
-  this.activeCycle = {
-    year,
-    quarter,
-    entries: [],
-    responses: [],
-    closed: false,
-    awaitingClosure: false
+    this.activeCycle = {
+      year,
+      quarter,
+      entries: [],
+      responses: [],
+      closed: false,
+      awaitingClosure: false
+    }
+
+    this.cycles.push(this.activeCycle)
+
   }
+  private getQuarter(date: Date): 1 | 2 | 3 | 4 {
+    const month = date.getMonth() + 1
 
-  this.cycles.push(this.activeCycle)
-
-}
-private getQuarter(date: Date): 1 | 2 | 3 | 4 {
-  const month = date.getMonth() + 1
-
-  if (month <= 3) return 1
-  if (month <= 6) return 2
-  if (month <= 9) return 3
-  return 4
-} 
-  private detectRepetition(entries: ContextEntry[]): boolean {
-  const contents: string[] = entries.map(e => e.content.toLowerCase())
-  const unique = new Set<string>(contents)
-  return contents.length - unique.size >= 2
-}
+    if (month <= 3) return 1
+    if (month <= 6) return 2
+    if (month <= 9) return 3
+    return 4
+  }
+  // detectRepetition heuristic (kept for reference) — currently unused
+  // Implementation may evolve to semantic clustering in future iterations.
 
   public addEntry(entry: ContextEntry) {
     this.activeCycle.entries.push(entry)
@@ -66,12 +64,12 @@ private getQuarter(date: Date): 1 | 2 | 3 | 4 {
   }
 
   public markProcessed(entryIds: string[]) {
-  this.activeCycle.entries = this.activeCycle.entries.map(e =>
-    entryIds.includes(e.id)
-      ? { ...e, processed: true }
-      : e
-  )
-} 
+    this.activeCycle.entries = this.activeCycle.entries.map(e =>
+      entryIds.includes(e.id)
+        ? { ...e, processed: true }
+        : e
+    )
+  }
 
   public addResponse(response: ContextResponse) {
     this.activeCycle.responses.push(response)

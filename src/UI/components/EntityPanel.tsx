@@ -1,6 +1,6 @@
 interface EntityPanelProps {
   title: string
-  message: string
+  message: string | null
 }
 
 export function EntityPanel({ title, message }: EntityPanelProps) {

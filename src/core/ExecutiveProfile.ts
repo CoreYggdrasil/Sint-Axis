@@ -6,33 +6,7 @@ export const executiveRoles = [
 ] as const
 
 export type ExecutiveRole = typeof executiveRoles[number]
-type RoleInProject =
-  | "founder"
-  | "framework_guardian"
-  | "project_lead"
-  | "advisor"
-  | "collaborator"
-  | "observer"
-
-interface ProjectMeta {
-  projectId: string
-  role: RoleInProject
-}
-interface ProjectContext {
-  projectId: string
-  role: RoleInProject
-}
-interface ExecutiveMetric {
-  id: string
-  description: string
-  category: "decision" | "exposure" | "delegation" | "closure" | "coherence"
-  weight: number
-}
-interface ExecutiveProfile {
-  currentRole: string
-  targetRole: string
-  metrics: ExecutiveMetric[]
-}
+// Project meta/context types are intentionally omitted until required.
 export type ExecutiveDimension =
   | "framework_guardianship"
   | "rhythm_protection"
