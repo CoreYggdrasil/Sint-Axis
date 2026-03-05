@@ -7,62 +7,69 @@ import { EnergyLevel } from "../modules/EnergyLevel"
 import { VitalState } from "../modules/VitalState"
 import { CoherenceRegistry } from "./CoherenceRegistry"
 import { ContextRoom } from "../modules/ContextRoom"
+import type { ContextEntry } from "../modules/ContextRoom"
 import type { SystemReport } from "./System"
+import type { ISystem, ISpine, IAlux, IContextRoom, ICoherenceRegistry } from "./interfaces/Services"
 
 
 export class Engine {
 
   private initialized: boolean = false
-  private system: System
-  private spine: Spine
-  private alux: Alux
-  private contextRoom: ContextRoom
+  private system: ISystem
+  private spine: ISpine
+  private alux: IAlux
+  private contextRoom: IContextRoom
 
-  constructor() {
-    const registry = new
-      CoherenceRegistry()
-    this.system = new System(registry)
-    this.spine = new Spine()
-    this.alux = new Alux()
-    this.contextRoom = new ContextRoom()
+  constructor(deps?: {
+    system?: ISystem
+    spine?: ISpine
+    alux?: IAlux
+    contextRoom?: IContextRoom
+    coherenceRegistry?: ICoherenceRegistry
+  }) {
+    const registry = deps?.coherenceRegistry ?? new CoherenceRegistry()
+    this.system = deps?.system ?? new System(registry)
+    this.spine = deps?.spine ?? new Spine()
+    this.alux = deps?.alux ?? new Alux()
+    this.contextRoom = deps?.contextRoom ?? new ContextRoom()
   }
-private processSystemContext(entries: ContextEntry[]): void {
-  if (entries.length > 3) {
-    this.contextRoom.addResponse({
-      id: crypto.randomUUID(),
-      source: "system",
-      content: "Pattern density increasing.",
-      relatedEntryIds: entries.map(e => e.id),
-      timestamp: Date.now()
-    })
+  private processSystemContext(entries: ContextEntry[]): void {
+    if (entries.length > 3) {
+      this.contextRoom.addResponse({
+        id: crypto.randomUUID(),
+        source: "system",
+        content: "Pattern density increasing.",
+        relatedEntryIds: entries.map(e => e.id),
+        timestamp: Date.now()
+      })
+    }
   }
-}
-private processAluxContext(entries: ContextEntry[]): void {
-  const chance = Math.random()
+  private processAluxContext(entries: ContextEntry[]): void {
+    const chance = Math.random()
 
-  if (chance < 0.1 && entries.length > 0) {
-    this.contextRoom.addResponse({
-      id: crypto.randomUUID(),
-      source: "alux",
-      content: "There might be something playful hidden here.",
-      relatedEntryIds: [entries[0].id],
-      timestamp: Date.now()
-    })
+    if (chance < 0.1 && entries.length > 0) {
+      this.contextRoom.addResponse({
+        id: crypto.randomUUID(),
+        source: "alux",
+        content: "There might be something playful hidden here.",
+        relatedEntryIds: [entries[0].id],
+        timestamp: Date.now()
+      })
+    }
   }
-}
-private processSpineContext(entries: ContextEntry[]): void {
-  const hasRepetition = entries.length >= 2
+  private processSpineContext(entries: ContextEntry[]): void {
+    const hasRepetition = entries.length >= 2
 
-  if (hasRepetition) {
-    this.contextRoom.addResponse({
-      id: crypto.randomUUID(),
-      source: "spine",
-      content: "This theme has appeared more than once.",
-      relatedEntryIds: entries.map(e => e.id),
-      timestamp: Date.now()
-    })
+    if (hasRepetition) {
+      this.contextRoom.addResponse({
+        id: crypto.randomUUID(),
+        source: "spine",
+        content: "This theme has appeared more than once.",
+        relatedEntryIds: entries.map(e => e.id),
+        timestamp: Date.now()
+      })
+    }
   }
-}
   private evaluateDynamicState(project: Project): void {
 
     let score = 0
@@ -172,16 +179,16 @@ private processSpineContext(entries: ContextEntry[]): void {
     return true
   }
   private processContextRoom(): void {
-  const unprocessed = this.contextRoom.getUnprocessedEntries()
+    const unprocessed = this.contextRoom.getUnprocessedEntries()
 
-  if (unprocessed.length === 0) return
+    if (unprocessed.length === 0) return
 
-  this.processSystemContext(unprocessed)
-  this.processSpineContext(unprocessed)
-  this.processAluxContext(unprocessed)
+    this.processSystemContext(unprocessed)
+    this.processSpineContext(unprocessed)
+    this.processAluxContext(unprocessed)
 
-  this.contextRoom.markProcessed(unprocessed.map(e => e.id))
-}
+    this.contextRoom.markProcessed(unprocessed.map(e => e.id))
+  }
   public run(projects: Project[]): {
     systemReport: SystemReport
     spineMessage: string | null

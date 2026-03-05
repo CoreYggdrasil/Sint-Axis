@@ -1,10 +1,10 @@
 import { Project } from "../modules/Project"
 import { VitalState } from "../modules/VitalState"
 import { DynamicState } from "../modules/DynamicState"
-import { CoherenceRegistry } from "./CoherenceRegistry"
+import type { ICoherenceRegistry } from "./interfaces/Services"
 import { signalCategories } from "./types"
 import type { SignalCategory, Trend } from "./types"
-import { ContextEntry, ContextRoom } from "../modules/ContextRoom"
+import type { ContextEntry, ContextRoom } from "../modules/ContextRoom"
 
 
 export interface SystemReport {
@@ -31,8 +31,8 @@ export type ProjectSynthesis = {
 }
 
 export class System {
-  private coherenceRegistry: CoherenceRegistry
-  constructor(coherenceRegistry: CoherenceRegistry) {
+  private coherenceRegistry: ICoherenceRegistry
+  constructor(coherenceRegistry: ICoherenceRegistry) {
     this.coherenceRegistry = coherenceRegistry
 
   }
@@ -70,7 +70,7 @@ export class System {
       isCritical
     }
   }
-  
+
 
   private syncSignal(
     id: string,
@@ -95,16 +95,16 @@ export class System {
     }
   }
   public processContext(entries: ContextEntry[], contextRoom: ContextRoom): void {
-  if (entries.length > 3) {
-    contextRoom.addResponse({
-      id: crypto.randomUUID(),
-      source: "system",
-      content: "Pattern density increasing.",
-      relatedEntryIds: entries.map(e => e.id),
-      timestamp: Date.now()
-    })
+    if (entries.length > 3) {
+      contextRoom.addResponse({
+        id: crypto.randomUUID(),
+        source: "system",
+        content: "Pattern density increasing.",
+        relatedEntryIds: entries.map(e => e.id),
+        timestamp: Date.now()
+      })
+    }
   }
-}
   public evaluateAlignment(projects: Project[]): SystemReport {
     // 🔗 Dependencias bloqueadas
     const report: SystemReport = {
@@ -128,15 +128,15 @@ export class System {
         this.synthesizeProject(p)
       )
     const unstable = projects.filter(p => {
-  const stage = p.getEcosystemStage()
+      const stage = p.getEcosystemStage()
 
-  if (stage === "seed") return false
+      if (stage === "seed") return false
 
-  return (
-    p.getRiskLevel() > 70 ||
-    p.getDynamicState() === DynamicState.Critical
-  )
-})
+      return (
+        p.getRiskLevel() > 70 ||
+        p.getDynamicState() === DynamicState.Critical
+      )
+    })
     const signalId = this.buildSignalId("risk", "structural-instability")
 
     this.syncSignal(
